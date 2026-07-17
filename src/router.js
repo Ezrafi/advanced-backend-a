@@ -1,4 +1,10 @@
 import { Router } from 'express'
+import * as authController from './controllers/authController.js'
+import authMiddleware from './middlewares/auth.js'
+import upload from './middlewares/upload.js'
+
+
+
 import * as kategoriKelasController from './controllers/kategoriKelasController.js'
 import * as userController from './controllers/userController.js'
 import * as tutorController from './controllers/tutorController.js'
@@ -14,76 +20,126 @@ import * as reviewController from './controllers/reviewController.js'
 
 const router = Router()
 
-router.get('/api/kategori-kelas', kategoriKelasController.getAll)
-router.get('/api/kategori-kelas/:id', kategoriKelasController.getById)
-router.post('/api/kategori-kelas', kategoriKelasController.create)
-router.put('/api/kategori-kelas/:id', kategoriKelasController.update)
-router.delete('/api/kategori-kelas/:id', kategoriKelasController.destroy)
+// ==============================
+// AUTH — public (tidak butuh token)
+// ==============================
+router.post('/auth/register', authController.register)
+router.post('/auth/login', authController.login)
 
-router.get('/api/users', userController.getAll)
-router.get('/api/users/:id', userController.getById)
-router.post('/api/users', userController.create)
-router.put('/api/users/:id', userController.update)
-router.delete('/api/users/:id', userController.destroy)
+router.post('/api/auth/register', authController.register)
+router.post('/api/auth/login', authController.login)
+router.get('/api/users/me', authMiddleware, userController.getById)
+// ==============================
+// KATEGORI KELAS
+// ==============================
+router.get('/kategori-kelas', kategoriKelasController.getAll)
+router.get('/kategori-kelas/:id', kategoriKelasController.getById)
+router.post('/kategori-kelas', kategoriKelasController.create)
+router.put('/kategori-kelas/:id', kategoriKelasController.update)
+router.delete('/kategori-kelas/:id', kategoriKelasController.destroy)
 
-router.get('/api/tutors', tutorController.getAll)
-router.get('/api/tutors/:id', tutorController.getById)
-router.post('/api/tutors', tutorController.create)
-router.put('/api/tutors/:id', tutorController.update)
-router.delete('/api/tutors/:id', tutorController.destroy)
+// ==============================
+// USER — semua protected
+// ==============================
+router.get('/users', authMiddleware, userController.getAll)
+router.get('/users/:id', authMiddleware, userController.getById)
+router.put('/users/:id', authMiddleware, userController.update)
+router.delete('/users/:id', authMiddleware, userController.destroy)
+// POST /users dihapus — gunakan /auth/register untuk buat user baru
 
-router.get('/api/produk-kelas', produkKelasController.getAll)
-router.get('/api/produk-kelas/:id', produkKelasController.getById)
-router.post('/api/produk-kelas', produkKelasController.create)
-router.put('/api/produk-kelas/:id', produkKelasController.update)
-router.delete('/api/produk-kelas/:id', produkKelasController.destroy)
+// ==============================
+// TUTOR
+// ==============================
+router.get('/tutors', tutorController.getAll)
+router.get('/tutors/:id', tutorController.getById)
+router.post('/tutors', tutorController.create)
+router.put('/tutors/:id', tutorController.update)
+router.delete('/tutors/:id', tutorController.destroy)
 
-router.get('/api/modul-kelas', modulKelasController.getAll)
-router.get('/api/modul-kelas/:id', modulKelasController.getById)
-router.post('/api/modul-kelas', modulKelasController.create)
-router.put('/api/modul-kelas/:id', modulKelasController.update)
-router.delete('/api/modul-kelas/:id', modulKelasController.destroy)
+// ==============================
+// PRODUK KELAS
+// ==============================
+router.get('/produk-kelas', produkKelasController.getAll)
+router.get('/produk-kelas/:id', produkKelasController.getById)
+router.post('/produk-kelas', produkKelasController.create)
+router.put('/produk-kelas/:id', produkKelasController.update)
+router.delete('/produk-kelas/:id', produkKelasController.destroy)
 
-router.get('/api/material', materialController.getAll)
-router.get('/api/material/:id', materialController.getById)
-router.post('/api/material', materialController.create)
-router.put('/api/material/:id', materialController.update)
-router.delete('/api/material/:id', materialController.destroy)
+// ==============================
+// MODUL KELAS
+// ==============================
+router.get('/modul-kelas', modulKelasController.getAll)
+router.get('/modul-kelas/:id', modulKelasController.getById)
+router.post('/modul-kelas', modulKelasController.create)
+router.put('/modul-kelas/:id', modulKelasController.update)
+router.delete('/modul-kelas/:id', modulKelasController.destroy)
 
-router.get('/api/pretest', pretestController.getAll)
-router.get('/api/pretest/:id', pretestController.getById)
-router.post('/api/pretest', pretestController.create)
-router.put('/api/pretest/:id', pretestController.update)
-router.delete('/api/pretest/:id', pretestController.destroy)
+// ==============================
+// MATERIAL
+// ==============================
+router.get('/material', materialController.getAll)
+router.get('/material/:id', materialController.getById)
+router.post('/material', materialController.create)
+router.put('/material/:id', materialController.update)
+router.delete('/material/:id', materialController.destroy)
 
-router.get('/api/kelas-saya', kelasSayaController.getAll)
-router.get('/api/kelas-saya/:id', kelasSayaController.getById)
-router.post('/api/kelas-saya', kelasSayaController.create)
-router.put('/api/kelas-saya/:id', kelasSayaController.update)
-router.delete('/api/kelas-saya/:id', kelasSayaController.destroy)
+// ==============================
+// PRETEST
+// ==============================
+router.get('/pretest', pretestController.getAll)
+router.get('/pretest/:id', pretestController.getById)
+router.post('/pretest', pretestController.create)
+router.put('/pretest/:id', pretestController.update)
+router.delete('/pretest/:id', pretestController.destroy)
 
-router.get('/api/orders', orderController.getAll)
-router.get('/api/orders/:id', orderController.getById)
-router.post('/api/orders', orderController.create)
-router.put('/api/orders/:id', orderController.update)
-router.delete('/api/orders/:id', orderController.destroy)
+// ==============================
+// KELAS SAYA
+// ==============================
+router.get('/kelas-saya', authMiddleware, kelasSayaController.getAll)
+router.get('/kelas-saya/:id', authMiddleware, kelasSayaController.getById)
+router.post('/kelas-saya', authMiddleware, kelasSayaController.create)
+router.put('/kelas-saya/:id', authMiddleware, kelasSayaController.update)
+router.delete('/kelas-saya/:id', authMiddleware, kelasSayaController.destroy)
 
-router.get('/api/order-detail', orderDetailController.getAll)
-router.get('/api/order-detail/:id', orderDetailController.getById)
-router.post('/api/order-detail', orderDetailController.create)
-router.put('/api/order-detail/:id', orderDetailController.update)
-router.delete('/api/order-detail/:id', orderDetailController.destroy)
+// ==============================
+// ORDER
+// ==============================
+router.get('/orders', authMiddleware, orderController.getAll)
+router.get('/orders/:id', authMiddleware, orderController.getById)
+router.post('/orders', authMiddleware, orderController.create)
+router.put('/orders/:id', authMiddleware, orderController.update)
+router.delete('/orders/:id', authMiddleware, orderController.destroy)
 
-router.get('/api/pembayaran', pembayaranController.getAll)
-router.get('/api/pembayaran/:id', pembayaranController.getById)
-router.post('/api/pembayaran', pembayaranController.create)
-router.put('/api/pembayaran/:id', pembayaranController.update)
-router.delete('/api/pembayaran/:id', pembayaranController.destroy)
+// ==============================
+// ORDER DETAIL
+// ==============================
+router.get('/order-detail', authMiddleware, orderDetailController.getAll)
+router.get('/order-detail/:id', authMiddleware, orderDetailController.getById)
+router.post('/order-detail', authMiddleware, orderDetailController.create)
+router.put('/order-detail/:id', authMiddleware, orderDetailController.update)
+router.delete('/order-detail/:id', authMiddleware, orderDetailController.destroy)
 
-router.get('/api/review', reviewController.getAll)
-router.get('/api/review/:id', reviewController.getById)
-router.post('/api/review', reviewController.create)
-router.put('/api/review/:id', reviewController.update)
-router.delete('/api/review/:id', reviewController.destroy)
+// ==============================
+// PEMBAYARAN
+// ==============================
+router.get('/pembayaran', authMiddleware, pembayaranController.getAll)
+router.get('/pembayaran/:id', authMiddleware, pembayaranController.getById)
+router.post('/pembayaran', authMiddleware, pembayaranController.create)
+router.put('/pembayaran/:id', authMiddleware, pembayaranController.update)
+router.delete('/pembayaran/:id', authMiddleware, pembayaranController.destroy)
 
+// ==============================
+// REVIEW
+// ==============================
+router.get('/review', reviewController.getAll)
+router.get('/review/:id', reviewController.getById)
+router.post('/review', authMiddleware, reviewController.create)
+router.put('/review/:id', authMiddleware, reviewController.update)
+router.delete('/review/:id', authMiddleware, reviewController.destroy)
+
+//
+// ==============================
+// UPLOAD FOTO PROFIL
+// ==============================
+router.patch('/api/users/:id/foto', authMiddleware, upload.single('foto'), userController.uploadFoto)
 export default router

@@ -11,6 +11,7 @@ const PORT = Number(process.env.PORT) || 3000
 const allowedOrigins = process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : ['http://localhost:3000']
 app.use(cors({ origin: allowedOrigins }))
 app.use(express.json())
+app.use('/uploads', express.static('uploads'))
 
 app.use(router)
 

@@ -1,32 +1,77 @@
-import pool from '../db.js'
+import prisma from '../prismaClient.js'
 
 export const findAll = async () => {
-  const { rows } = await pool.query('SELECT id, nama, email, created_at, updated_at FROM "user" ORDER BY id ASC')
-  return rows
+  return await prisma.user.findMany({
+    select: {
+      id: true,
+      nama: true,
+      email: true,
+      foto_profil: true,
+      created_at: true,
+      updated_at: true
+    }
+  })
 }
 
 export const findById = async (id) => {
-  const { rows } = await pool.query('SELECT id, nama, email, created_at, updated_at FROM "user" WHERE id = $1', [id])
-  return rows[0] || null
+  return await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      nama: true,
+      email: true,
+      foto_profil: true,
+      created_at: true,
+      updated_at: true
+    }
+  })
 }
 
 export const create = async ({ nama, email, password }) => {
-  const { rows } = await pool.query(
-    'INSERT INTO "user" (nama, email, password) VALUES ($1, $2, $3) RETURNING id, nama, email, created_at, updated_at',
-    [nama, email, password]
-  )
-  return rows[0]
+  return await prisma.user.create({
+    data: { nama, email, password },
+    select: {
+      id: true,
+      nama: true,
+      email: true,
+      created_at: true,
+      updated_at: true
+    }
+  })
 }
 
 export const update = async (id, { nama, email, password }) => {
-  const { rows } = await pool.query(
-    'UPDATE "user" SET nama = $1, email = $2, password = $3 WHERE id = $4 RETURNING id, nama, email, created_at, updated_at',
-    [nama, email, password, id]
-  )
-  return rows[0] || null
+  return await prisma.user.update({
+    where: { id },
+    data: { nama, email, password },
+    select: {
+      id: true,
+      nama: true,
+      email: true,
+      created_at: true,
+      updated_at: true
+    }
+  }).catch(() => null)
 }
 
 export const destroy = async (id) => {
-  const { rows } = await pool.query('DELETE FROM "user" WHERE id = $1 RETURNING id', [id])
-  return rows[0] || null
+  return await prisma.user.delete({
+    where: { id },
+    select: { id: true }
+  }).catch(() => null)
+}
+
+export const updateFoto = async (id, fotoPath) => {
+  return await prisma.user.update({
+    where: { id },
+    data: { foto_profil: fotoPath },
+    select: {
+      id: true,
+      nama: true,
+      email: true,
+      foto_profil: true,
+      created_at: true,
+      updated_at: true
+    }
+  }).catch(() => null)
 }

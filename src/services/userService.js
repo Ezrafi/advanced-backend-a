@@ -29,3 +29,16 @@ export const destroy = async (id) => {
   if (!user) throw new ApiError(404, 'User tidak ditemukan')
   return user
 }
+
+export const uploadFoto = async (id, file) => {
+  // Cek file ada
+  if (!file) throw new ApiError(400, 'File foto wajib diupload')
+
+  // Cek user exist
+  const user = await userRepository.findById(id)
+  if (!user) throw new ApiError(404, 'User tidak ditemukan')
+
+  // Simpan nama file ke DB (bukan full path, cukup nama filenya)
+  const updated = await userRepository.updateFoto(id, file.filename)
+  return updated
+}

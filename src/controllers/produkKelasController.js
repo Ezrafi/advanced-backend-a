@@ -2,7 +2,7 @@ import * as produkKelasService from '../services/produkKelasService.js'
 
 export const getAll = async (req, res, next) => {
   try {
-    const data = await produkKelasService.getAll()
+    const data = await produkKelasService.getAll(req.query)  // ← terusin req.query ke service
     res.json({ success: true, data })
   } catch (err) { next(err) }
 }

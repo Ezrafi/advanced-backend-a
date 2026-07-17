@@ -1,40 +1,33 @@
-import pool from '../db.js'
+import prisma from '../prismaClient.js'
 
 export const findAll = async () => {
-  const { rows } = await pool.query(
-    'SELECT * FROM kategori_kelas ORDER BY id ASC'
-  )
-  return rows
+  return await prisma.kategori_kelas.findMany({
+    orderBy: { id: 'asc' }
+  })
 }
 
 export const findById = async (id) => {
-  const { rows } = await pool.query(
-    'SELECT * FROM kategori_kelas WHERE id = $1',
-    [id]
-  )
-  return rows[0] || null
+  return await prisma.kategori_kelas.findUnique({
+    where: { id }
+  })
 }
 
 export const create = async ({ nama_kategori }) => {
-  const { rows } = await pool.query(
-    'INSERT INTO kategori_kelas (nama_kategori) VALUES ($1) RETURNING *',
-    [nama_kategori]
-  )
-  return rows[0]
+  return await prisma.kategori_kelas.create({
+    data: { nama_kategori }
+  })
 }
 
 export const update = async (id, { nama_kategori }) => {
-  const { rows } = await pool.query(
-    'UPDATE kategori_kelas SET nama_kategori = $1 WHERE id = $2 RETURNING *',
-    [nama_kategori, id]
-  )
-  return rows[0] || null
+  return await prisma.kategori_kelas.update({
+    where: { id },
+    data: { nama_kategori }
+  }).catch(() => null)
 }
 
 export const destroy = async (id) => {
-  const { rows } = await pool.query(
-    'DELETE FROM kategori_kelas WHERE id = $1 RETURNING *',
-    [id]
-  )
-  return rows[0] || null
+  return await prisma.kategori_kelas.delete({
+    where: { id },
+    select: { id: true }
+  }).catch(() => null)
 }

@@ -1,37 +1,42 @@
-import pool from '../db.js'
+import prisma from '../prismaClient.js'
 
 export const findAll = async () => {
-  const { rows } = await pool.query('SELECT * FROM "order" ORDER BY id ASC')
-  return rows
+  return await prisma.order.findMany({
+    orderBy: { tanggal_order: 'desc' },
+    include: {
+      user: { select: { nama: true, email: true } },
+      order_detail: true
+    }
+  })
 }
 
 export const findById = async (id) => {
-  const { rows } = await pool.query('SELECT * FROM "order" WHERE id = $1', [id])
-  return rows[0] || null
-}
-
-export const findByUserId = async (userId) => {
-  const { rows } = await pool.query('SELECT * FROM "order" WHERE user_id = $1 ORDER BY id ASC', [userId])
-  return rows
+  return await prisma.order.findUnique({
+    where: { id },
+    include: {
+      user: { select: { nama: true, email: true } },
+      order_detail: true,
+      pembayaran: true
+    }
+  })
 }
 
 export const create = async ({ user_id, total_harga, status_order }) => {
-  const { rows } = await pool.query(
-    'INSERT INTO "order" (user_id, total_harga, status_order) VALUES ($1, $2, $3) RETURNING *',
-    [user_id, total_harga, status_order || 'pending']
-  )
-  return rows[0]
+  return await prisma.order.create({
+    data: { user_id, total_harga, status_order }
+  })
 }
 
 export const update = async (id, { total_harga, status_order }) => {
-  const { rows } = await pool.query(
-    'UPDATE "order" SET total_harga = $1, status_order = $2 WHERE id = $3 RETURNING *',
-    [total_harga, status_order, id]
-  )
-  return rows[0] || null
+  return await prisma.order.update({
+    where: { id },
+    data: { total_harga, status_order }
+  }).catch(() => null)
 }
 
 export const destroy = async (id) => {
-  const { rows } = await pool.query('DELETE FROM "order" WHERE id = $1 RETURNING id', [id])
-  return rows[0] || null
+  return await prisma.order.delete({
+    where: { id },
+    select: { id: true }
+  }).catch(() => null)
 }

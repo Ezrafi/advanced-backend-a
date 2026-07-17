@@ -34,3 +34,14 @@ export const destroy = async (req, res, next) => {
     res.json({ success: true, message: 'Data berhasil dihapus' })
   } catch (err) { next(err) }
 }
+
+export const uploadFoto = async (req, res, next) => {
+  try {
+    const data = await userService.uploadFoto(Number(req.params.id), req.file)
+    res.json({
+      success: true,
+      message: 'Foto profil berhasil diupload',
+      data
+    })
+  } catch (err) { next(err) }
+}

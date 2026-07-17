@@ -1,0 +1,147 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+model kategori_kelas {
+  id            Int            @id @default(autoincrement())
+  nama_kategori String         @db.VarChar(100)
+  created_at    DateTime?      @default(now()) @db.Timestamp(6)
+  produk_kelas  produk_kelas[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model kelas_saya {
+  id              Int          @id @default(autoincrement())
+  user_id         Int
+  kelas_id        Int
+  status_progress String       @default("belum_mulai") @db.VarChar(20)
+  tanggal_mulai   DateTime?    @default(now()) @db.Timestamp(6)
+  produk_kelas    produk_kelas @relation(fields: [kelas_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user            user         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, kelas_id])
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model material {
+  id          Int         @id @default(autoincrement())
+  modul_id    Int
+  tipe        String      @db.VarChar(20)
+  judul       String      @db.VarChar(150)
+  konten_url  String?     @db.VarChar(255)
+  urutan      Int         @default(1)
+  created_at  DateTime?   @default(now()) @db.Timestamp(6)
+  modul_kelas modul_kelas @relation(fields: [modul_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model modul_kelas {
+  id           Int          @id @default(autoincrement())
+  kelas_id     Int
+  judul_modul  String       @db.VarChar(150)
+  urutan       Int          @default(1)
+  created_at   DateTime?    @default(now()) @db.Timestamp(6)
+  material     material[]
+  produk_kelas produk_kelas @relation(fields: [kelas_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order {
+  id            Int            @id @default(autoincrement())
+  user_id       Int
+  tanggal_order DateTime?      @default(now()) @db.Timestamp(6)
+  total_harga   Decimal        @default(0) @db.Decimal(10, 2)
+  status_order  String         @default("pending") @db.VarChar(20)
+  user          user           @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  order_detail  order_detail[]
+  pembayaran    pembayaran?
+}
+
+model order_detail {
+  id           Int          @id @default(autoincrement())
+  order_id     Int
+  kelas_id     Int
+  harga_satuan Decimal      @db.Decimal(10, 2)
+  produk_kelas produk_kelas @relation(fields: [kelas_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  order        order        @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model pembayaran {
+  id            Int       @id @default(autoincrement())
+  order_id      Int       @unique
+  metode_bayar  String    @db.VarChar(50)
+  status_bayar  String    @default("pending") @db.VarChar(20)
+  tanggal_bayar DateTime? @db.Timestamp(6)
+  order         order     @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model pretest {
+  id              Int          @id @default(autoincrement())
+  kelas_id        Int
+  pertanyaan      String
+  pilihan_jawaban String
+  kunci_jawaban   String       @db.VarChar(255)
+  created_at      DateTime?    @default(now()) @db.Timestamp(6)
+  produk_kelas    produk_kelas @relation(fields: [kelas_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model produk_kelas {
+  id             Int            @id @default(autoincrement())
+  tutor_id       Int
+  kategori_id    Int
+  judul          String         @db.VarChar(150)
+  deskripsi      String?
+  harga          Decimal        @default(0) @db.Decimal(10, 2)
+  gambar         String?        @db.VarChar(255)
+  created_at     DateTime?      @default(now()) @db.Timestamp(6)
+  updated_at     DateTime?      @default(now()) @db.Timestamp(6)
+  kelas_saya     kelas_saya[]
+  modul_kelas    modul_kelas[]
+  order_detail   order_detail[]
+  pretest        pretest[]
+  kategori_kelas kategori_kelas @relation(fields: [kategori_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tutor          tutor          @relation(fields: [tutor_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  review         review[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model review {
+  id           Int          @id @default(autoincrement())
+  user_id      Int
+  kelas_id     Int
+  rating       Int
+  komentar     String?
+  created_at   DateTime?    @default(now()) @db.Timestamp(6)
+  produk_kelas produk_kelas @relation(fields: [kelas_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user         user         @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, kelas_id])
+}
+
+model tutor {
+  id           Int            @id @default(autoincrement())
+  nama         String         @db.VarChar(100)
+  bio          String?
+  foto         String?        @db.VarChar(255)
+  created_at   DateTime?      @default(now()) @db.Timestamp(6)
+  updated_at   DateTime?      @default(now()) @db.Timestamp(6)
+  produk_kelas produk_kelas[]
+}
+
+model user {
+  id          Int          @id @default(autoincrement())
+  nama        String       @db.VarChar(100)
+  email       String       @unique @db.VarChar(100)
+  password    String       @db.VarChar(255)
+  foto_profil String?      @db.VarChar(255)
+  is_verified Boolean      @default(false)
+  created_at  DateTime?    @default(now()) @db.Timestamp(6)
+  updated_at  DateTime?    @default(now()) @db.Timestamp(6)
+  kelas_saya  kelas_saya[]
+  order       order[]
+  review      review[]
+}

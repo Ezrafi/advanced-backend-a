@@ -1,37 +1,39 @@
-import pool from '../db.js'
+import prisma from '../prismaClient.js'
 
 export const findAll = async () => {
-  const { rows } = await pool.query('SELECT * FROM modul_kelas ORDER BY id ASC')
-  return rows
+  return await prisma.modul_kelas.findMany({
+    orderBy: { urutan: 'asc' },
+    include: {
+      produk_kelas: { select: { judul: true } }
+    }
+  })
 }
 
 export const findById = async (id) => {
-  const { rows } = await pool.query('SELECT * FROM modul_kelas WHERE id = $1', [id])
-  return rows[0] || null
-}
-
-export const findByKelasId = async (kelasId) => {
-  const { rows } = await pool.query('SELECT * FROM modul_kelas WHERE kelas_id = $1 ORDER BY urutan ASC', [kelasId])
-  return rows
+  return await prisma.modul_kelas.findUnique({
+    where: { id },
+    include: {
+      produk_kelas: { select: { judul: true } }
+    }
+  })
 }
 
 export const create = async ({ kelas_id, judul_modul, urutan }) => {
-  const { rows } = await pool.query(
-    'INSERT INTO modul_kelas (kelas_id, judul_modul, urutan) VALUES ($1, $2, $3) RETURNING *',
-    [kelas_id, judul_modul, urutan]
-  )
-  return rows[0]
+  return await prisma.modul_kelas.create({
+    data: { kelas_id, judul_modul, urutan }
+  })
 }
 
 export const update = async (id, { kelas_id, judul_modul, urutan }) => {
-  const { rows } = await pool.query(
-    'UPDATE modul_kelas SET kelas_id = $1, judul_modul = $2, urutan = $3 WHERE id = $4 RETURNING *',
-    [kelas_id, judul_modul, urutan, id]
-  )
-  return rows[0] || null
+  return await prisma.modul_kelas.update({
+    where: { id },
+    data: { kelas_id, judul_modul, urutan }
+  }).catch(() => null)
 }
 
 export const destroy = async (id) => {
-  const { rows } = await pool.query('DELETE FROM modul_kelas WHERE id = $1 RETURNING id', [id])
-  return rows[0] || null
+  return await prisma.modul_kelas.delete({
+    where: { id },
+    select: { id: true }
+  }).catch(() => null)
 }

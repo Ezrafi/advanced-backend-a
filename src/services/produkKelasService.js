@@ -1,7 +1,16 @@
 import * as produkKelasRepository from '../repositories/produkKelasRepository.js'
 import ApiError from '../utils/ApiError.js'
 
-export const getAll = async () => produkKelasRepository.findAll()
+export const getAll = async (query) => {
+  const { search, kategori, sort, order } = query
+
+  // Validasi sort direction — hanya 'asc' atau 'desc' yang valid
+  if (order && !['asc', 'desc'].includes(order.toLowerCase())) {
+    throw new ApiError(400, 'Order harus asc atau desc')
+  }
+
+  return await produkKelasRepository.findAll({ search, kategori, sort, order: order?.toLowerCase() })
+}
 
 export const getById = async (id) => {
   const produk = await produkKelasRepository.findById(id)

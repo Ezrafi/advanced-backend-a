@@ -1,37 +1,39 @@
-import pool from '../db.js'
+import prisma from '../prismaClient.js'
 
 export const findAll = async () => {
-  const { rows } = await pool.query('SELECT * FROM pembayaran ORDER BY id ASC')
-  return rows
+  return await prisma.pembayaran.findMany({
+    orderBy: { id: 'asc' },
+    include: {
+      order: { select: { total_harga: true, status_order: true } }
+    }
+  })
 }
 
 export const findById = async (id) => {
-  const { rows } = await pool.query('SELECT * FROM pembayaran WHERE id = $1', [id])
-  return rows[0] || null
-}
-
-export const findByOrderId = async (orderId) => {
-  const { rows } = await pool.query('SELECT * FROM pembayaran WHERE order_id = $1', [orderId])
-  return rows[0] || null
+  return await prisma.pembayaran.findUnique({
+    where: { id },
+    include: {
+      order: { select: { total_harga: true, status_order: true } }
+    }
+  })
 }
 
 export const create = async ({ order_id, metode_bayar, status_bayar, tanggal_bayar }) => {
-  const { rows } = await pool.query(
-    'INSERT INTO pembayaran (order_id, metode_bayar, status_bayar, tanggal_bayar) VALUES ($1, $2, $3, $4) RETURNING *',
-    [order_id, metode_bayar, status_bayar || 'pending', tanggal_bayar]
-  )
-  return rows[0]
+  return await prisma.pembayaran.create({
+    data: { order_id, metode_bayar, status_bayar, tanggal_bayar }
+  })
 }
 
 export const update = async (id, { metode_bayar, status_bayar, tanggal_bayar }) => {
-  const { rows } = await pool.query(
-    'UPDATE pembayaran SET metode_bayar = $1, status_bayar = $2, tanggal_bayar = $3 WHERE id = $4 RETURNING *',
-    [metode_bayar, status_bayar, tanggal_bayar, id]
-  )
-  return rows[0] || null
+  return await prisma.pembayaran.update({
+    where: { id },
+    data: { metode_bayar, status_bayar, tanggal_bayar }
+  }).catch(() => null)
 }
 
 export const destroy = async (id) => {
-  const { rows } = await pool.query('DELETE FROM pembayaran WHERE id = $1 RETURNING id', [id])
-  return rows[0] || null
+  return await prisma.pembayaran.delete({
+    where: { id },
+    select: { id: true }
+  }).catch(() => null)
 }
